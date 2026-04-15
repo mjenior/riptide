@@ -8,7 +8,6 @@ import bisect
 import pandas
 import warnings
 from random import seed
-from copy import deepcopy
 from datetime import datetime
 
 import cobra
@@ -72,9 +71,9 @@ def save_output(riptide_obj='NULL', path='NULL', file_type='JSON', silent=False)
         path = path + '_' + riptide_obj.run_start
     try:
         # Recursively build dirs if possible
-        os.mkdirs(path)
+        os.makedirs(path)
         if silent == False: print('Saving results to', path)
-    except:
+    except FileExistsError:
         if silent == False:
             print('WARNING: Output path already exists, overwriting previous files')
         pass
@@ -810,7 +809,7 @@ def contextualize(model, transcriptome = 'none', samples = 1000, silent = False,
         riptide_model = _prune_model(model, inactive_rxns, conservative)
         riptide_object.pruned = _record_pruned_elements(model, riptide_model)
     else:
-        riptide_model = deepcopy(model)
+        riptide_model = model.copy()
          
     # Find optimal solution space based on transcription and final constraints
     if silent == False:
@@ -1007,7 +1006,7 @@ def _weighted_expression(model, coefficients={}):
 # Determine those reactions that carry flux in a pFBA objective set to a threshold of maximum
 def _constrain_for_pruning(model, min_coefficients, objective, obj_fraction, tasks, task_fraction, minimum_flux, silent):
     
-    constrained_model = deepcopy(model)
+    constrained_model = model.copy()
     
     # Add objective/task constraints
     min_coefficient = min(list(min_coefficients.values()))
@@ -1034,7 +1033,7 @@ def _constrain_for_pruning(model, min_coefficients, objective, obj_fraction, tas
 # Determine those reactions that carry flux in a pFBA objective set to a threshold of maximum
 def _constrain_for_sampling(model, max_coefficients, sampling_depth, objective, obj_frac, tasks, task_frac, min_flux, silent):
     
-    constrained_model = deepcopy(model)
+    constrained_model = model.copy()
     
     # Apply weigths to new expression, allow deviation
     if isinstance(objective, str) == True:
@@ -1087,7 +1086,7 @@ def _calc_concordance(flux_samples, coefficient_dict):
 # Prune model based on blocked reactions from minimization as well as user-defined reactions
 def _prune_model(model, rm_rxns, conserve):
     
-    new_model = deepcopy(model)
+    new_model = model.copy()
     
     if str(new_model.id).strip() == '':
         new_model.id = 'model_riptide'
